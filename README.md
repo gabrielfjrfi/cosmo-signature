@@ -7,9 +7,10 @@ Live: https://gabrielfjrfi.github.io/cosmo-signature/
 ## Use it on a page
 
 Paste [`snippet.html`](snippet.html) at the very end of the page, before any footer. The snippet holds the text,
-the styling and the replay, plus an inline copy of the GIF. It fetches the current
-`https://gabrielfjrfi.github.io/cosmo-signature/cosmo-signature.gif` and shows that; if the fetch fails, takes
-over 3 seconds, or doesn't return a GIF under 200 KB, it shows the inline copy.
+the styling and the replay, plus an inline copy of the GIF, which it can play straight away (no broken-image
+flash while loading). It also fetches the current `https://gabrielfjrfi.github.io/cosmo-signature/cosmo-signature.gif`;
+once that has loaded and checks out as a GIF under 200 KB, the next plays use it. If the fetch fails, the inline
+copy keeps playing.
 
 Only an image is fetched, never code, so nothing from this site runs on the pages that use it. Pages with a strict
 content security policy (Claude artifacts, for one) block the fetch and always show the inline copy.

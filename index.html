@@ -20,32 +20,30 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding
 &lt;style&gt;
 #cosmo-sig{text-align:center;padding:40px 0 0}
 #cosmo-sig img{width:57px;height:30px;display:block;margin:0 auto 4px;image-rendering:pixelated}
+#cosmo-sig img:not([src]){visibility:hidden}
 #cosmo-sig p{font-size:12px;opacity:.72;margin:0}
 &lt;/style&gt;
 &lt;script&gt;
 (function(){
-  /* Cosmo signature. Shows the latest GIF from the shared site, or the inline copy above if that can&#x27;t be fetched.
-     Only an image is fetched (checked to be a GIF, under 200 KB): no outside code runs on this page.
-     The GIF plays once: it starts each time it comes fully into view and resets once it has left. */
+  /* Cosmo signature. Plays the inline copy above straight away; once the latest GIF from the shared site has
+     loaded (checked to be a GIF, under 200 KB), later plays use it. Only an image is fetched: no outside code runs here.
+     The GIF plays once: it starts each time it comes fully into view and resets once it has left (hidden meanwhile). */
   var s = document.getElementById(&#x27;cosmo-sig&#x27;); if (!s) return;
-  var img = s.querySelector(&#x27;img&#x27;), bytes = null, url = null;
-  function inline(){ var bin = atob(img.getAttribute(&#x27;data-gif&#x27;).split(&#x27;,&#x27;)[1]), b = new Uint8Array(bin.length);
-    for (var i = 0; i &lt; bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  var img = s.querySelector(&#x27;img&#x27;), url = null;
+  var bin = atob(img.getAttribute(&#x27;data-gif&#x27;).split(&#x27;,&#x27;)[1]), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i &lt; bin.length; i++) bytes[i] = bin.charCodeAt(i);
   function isGif(b){ return b.length &gt; 6 &amp;&amp; b.length &lt; 200000 &amp;&amp; b[0] === 71 &amp;&amp; b[1] === 73 &amp;&amp; b[2] === 70 &amp;&amp; b[3] === 56; }
-  function play(){ if (url || !bytes) return; url = URL.createObjectURL(new Blob([bytes], {type: &#x27;image/gif&#x27;})); img.src = url; }
+  function play(){ if (url) return; url = URL.createObjectURL(new Blob([bytes], {type: &#x27;image/gif&#x27;})); img.src = url; }
   function reset(){ if (!url) return; img.removeAttribute(&#x27;src&#x27;); URL.revokeObjectURL(url); url = null; }
-  var seen = false;
-  function ready(b){ if (bytes) return; bytes = b; if (seen || !(&#x27;IntersectionObserver&#x27; in window)) play(); }
-  if (&#x27;IntersectionObserver&#x27; in window) new IntersectionObserver(function(es){
-    var e = es[0]; seen = e.intersectionRatio &gt;= 0.99;
-    if (seen) play(); else if (!e.isIntersecting) reset();
+  if (!(&#x27;IntersectionObserver&#x27; in window)) play();
+  else new IntersectionObserver(function(es){
+    var e = es[0];
+    if (e.intersectionRatio &gt;= 0.99) play(); else if (!e.isIntersecting) reset();
   }, {threshold: [0, 1]}).observe(img);
-  var timer = setTimeout(function(){ ready(inline()); }, 3000);
-  if (!window.fetch) { clearTimeout(timer); return ready(inline()); }
-  fetch(s.getAttribute(&#x27;data-src&#x27;), {credentials: &#x27;omit&#x27;, referrerPolicy: &#x27;no-referrer&#x27;})
+  if (window.fetch) fetch(s.getAttribute(&#x27;data-src&#x27;), {credentials: &#x27;omit&#x27;, referrerPolicy: &#x27;no-referrer&#x27;})
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(function(a){ var b = new Uint8Array(a); if (!isGif(b)) throw new Error(&#x27;not a gif&#x27;); clearTimeout(timer); ready(b); })
-    .catch(function(){ clearTimeout(timer); ready(inline()); });
+    .then(function(a){ var b = new Uint8Array(a); if (isGif(b)) bytes = b; })
+    .catch(function(){});
 })();
 &lt;/script&gt;
 </pre>
@@ -58,32 +56,30 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding
 <style>
 #cosmo-sig{text-align:center;padding:40px 0 0}
 #cosmo-sig img{width:57px;height:30px;display:block;margin:0 auto 4px;image-rendering:pixelated}
+#cosmo-sig img:not([src]){visibility:hidden}
 #cosmo-sig p{font-size:12px;opacity:.72;margin:0}
 </style>
 <script>
 (function(){
-  /* Cosmo signature. Shows the latest GIF from the shared site, or the inline copy above if that can't be fetched.
-     Only an image is fetched (checked to be a GIF, under 200 KB): no outside code runs on this page.
-     The GIF plays once: it starts each time it comes fully into view and resets once it has left. */
+  /* Cosmo signature. Plays the inline copy above straight away; once the latest GIF from the shared site has
+     loaded (checked to be a GIF, under 200 KB), later plays use it. Only an image is fetched: no outside code runs here.
+     The GIF plays once: it starts each time it comes fully into view and resets once it has left (hidden meanwhile). */
   var s = document.getElementById('cosmo-sig'); if (!s) return;
-  var img = s.querySelector('img'), bytes = null, url = null;
-  function inline(){ var bin = atob(img.getAttribute('data-gif').split(',')[1]), b = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  var img = s.querySelector('img'), url = null;
+  var bin = atob(img.getAttribute('data-gif').split(',')[1]), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   function isGif(b){ return b.length > 6 && b.length < 200000 && b[0] === 71 && b[1] === 73 && b[2] === 70 && b[3] === 56; }
-  function play(){ if (url || !bytes) return; url = URL.createObjectURL(new Blob([bytes], {type: 'image/gif'})); img.src = url; }
+  function play(){ if (url) return; url = URL.createObjectURL(new Blob([bytes], {type: 'image/gif'})); img.src = url; }
   function reset(){ if (!url) return; img.removeAttribute('src'); URL.revokeObjectURL(url); url = null; }
-  var seen = false;
-  function ready(b){ if (bytes) return; bytes = b; if (seen || !('IntersectionObserver' in window)) play(); }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){
-    var e = es[0]; seen = e.intersectionRatio >= 0.99;
-    if (seen) play(); else if (!e.isIntersecting) reset();
+  if (!('IntersectionObserver' in window)) play();
+  else new IntersectionObserver(function(es){
+    var e = es[0];
+    if (e.intersectionRatio >= 0.99) play(); else if (!e.isIntersecting) reset();
   }, {threshold: [0, 1]}).observe(img);
-  var timer = setTimeout(function(){ ready(inline()); }, 3000);
-  if (!window.fetch) { clearTimeout(timer); return ready(inline()); }
-  fetch(s.getAttribute('data-src'), {credentials: 'omit', referrerPolicy: 'no-referrer'})
+  if (window.fetch) fetch(s.getAttribute('data-src'), {credentials: 'omit', referrerPolicy: 'no-referrer'})
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(function(a){ var b = new Uint8Array(a); if (!isGif(b)) throw new Error('not a gif'); clearTimeout(timer); ready(b); })
-    .catch(function(){ clearTimeout(timer); ready(inline()); });
+    .then(function(a){ var b = new Uint8Array(a); if (isGif(b)) bytes = b; })
+    .catch(function(){});
 })();
 </script>
 
