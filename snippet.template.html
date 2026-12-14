@@ -1,0 +1,35 @@
+<section class="signoff" id="cosmo-sig" aria-label="The end" data-src="https://gabrielfjrfi.github.io/cosmo-signature/cosmo-signature.gif">
+  <img width="57" height="30" alt="Two little pixel-art Cosmos high-five" data-gif="data:image/gif;base64,__B64__">
+  <p>You've made it to the end</p>
+</section>
+<style>
+#cosmo-sig{text-align:center;padding:40px 0 0}
+#cosmo-sig img{width:57px;height:30px;display:block;margin:0 auto 4px;image-rendering:pixelated}
+#cosmo-sig p{font-size:12px;opacity:.72;margin:0}
+</style>
+<script>
+(function(){
+  /* Cosmo signature. Shows the latest GIF from the shared site, or the inline copy above if that can't be fetched.
+     Only an image is fetched (checked to be a GIF, under 200 KB): no outside code runs on this page.
+     The GIF plays once: it starts each time it comes fully into view and resets once it has left. */
+  var s = document.getElementById('cosmo-sig'); if (!s) return;
+  var img = s.querySelector('img'), bytes = null, url = null;
+  function inline(){ var bin = atob(img.getAttribute('data-gif').split(',')[1]), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  function isGif(b){ return b.length > 6 && b.length < 200000 && b[0] === 71 && b[1] === 73 && b[2] === 70 && b[3] === 56; }
+  function play(){ if (url || !bytes) return; url = URL.createObjectURL(new Blob([bytes], {type: 'image/gif'})); img.src = url; }
+  function reset(){ if (!url) return; img.removeAttribute('src'); URL.revokeObjectURL(url); url = null; }
+  var seen = false;
+  function ready(b){ if (bytes) return; bytes = b; if (seen || !('IntersectionObserver' in window)) play(); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){
+    var e = es[0]; seen = e.intersectionRatio >= 0.99;
+    if (seen) play(); else if (!e.isIntersecting) reset();
+  }, {threshold: [0, 1]}).observe(img);
+  var timer = setTimeout(function(){ ready(inline()); }, 3000);
+  if (!window.fetch) { clearTimeout(timer); return ready(inline()); }
+  fetch(s.getAttribute('data-src'), {credentials: 'omit', referrerPolicy: 'no-referrer'})
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(function(a){ var b = new Uint8Array(a); if (!isGif(b)) throw new Error('not a gif'); clearTimeout(timer); ready(b); })
+    .catch(function(){ clearTimeout(timer); ready(inline()); });
+})();
+</script>
